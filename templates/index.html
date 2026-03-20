@@ -1,0 +1,82 @@
+<!DOCTYPE html> 
+<html>
+<head>
+    <title>Smart Task Manager</title>
+
+    <!-- Link CSS file (served via Flask static folder) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Smart Task Manager</h1>
+
+    <!-- Add Task Form ,sends data to Flask /add route -->
+    <form action="/add" method="POST" class="task-form">
+        <input type="text" name="task" placeholder="Enter task" required>
+        <input type="date" name="deadline" required>
+
+        <select name="priority">
+            <option>Low</option>
+            <option>Medium</option>
+            <option>High</option>
+        </select>
+
+        <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Dynamic task statistics from backend -->
+    <div class="stats">
+        <p>Total: {{ total }}</p>
+        <p>Completed: {{ completed }}</p>
+        <p>Pending: {{ pending }}</p>
+    </div>
+
+    <!-- Navigation filters with active state -->
+    <div class="filters">
+        <a href="/" class="tab {% if active_page == 'all' %}active{% endif %}">All Tasks</a>
+        <a href="/high" class="tab {% if active_page == 'high' %}active{% endif %}">High Priority</a>
+    </div>
+
+    <!-- Search form,filters tasks by keyword -->
+    <form action="/search" method="POST" class="search-bar">
+        <input type="text" name="keyword" placeholder="Search tasks..." required>
+        <button type="submit">Search</button>
+    </form>
+
+    <!-- Task list  -->
+    <ul class="task-list">
+    {% for task in tasks %}
+        <!-- Apply 'overdue' style dynamically -->
+        <li class="{% if task.overdue %}overdue{% endif %}">
+            <span>
+                <strong>{{ task.task }}</strong>
+
+                <!-- Priority badge -->
+                <span class="priority {{ task.priority }}">
+                    {{ task.priority }}
+                </span>
+
+                - {{ task.deadline }}
+            </span>
+
+            <div class="actions">
+                <!-- Conditional rendering based on completion -->
+                {% if task.completed %}
+                    <span class="done">✔ Done</span>
+                {% else %}
+                    <a href="/complete/{{ loop.index0 }}">Complete</a>
+                {% endif %}
+
+                <!-- Delete task -->
+                <a href="/delete/{{ loop.index0 }}" class="delete">Delete</a>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+
+</div>
+
+</body>
+</html>
